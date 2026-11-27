@@ -1,0 +1,8 @@
+{
+  "name": "CampusMarket",
+  "description": "A student-focused marketplace to buy and sell used textbooks, calculators, lab equipment, and campus essentials.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

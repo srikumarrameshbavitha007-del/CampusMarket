@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum ListingStatus {
+  AVAILABLE
+  SOLD
+}
+
+enum Condition {
+  NEW
+  LIKE_NEW
+  GOOD
+  FAIR
+}
+
+enum Category {
+  BOOKS
+  CALCULATORS
+  LAB_EQUIPMENT
+  ELECTRONICS
+  STATIONERY
+  FURNITURE
+  OTHER
+}
+
+enum ReportReason {
+  SPAM
+  WRONG_INFO
+  INAPPROPRIATE
+  SCAM
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  DISMISSED
+  RESOLVED
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  name      String
+  email     String     @unique
+  password  String
+  phone     String
+  role      Role       @default(STUDENT)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  listings  Listing[]
+  wishlists Wishlist[]
+  reports   Report[]
+}
+
+model Listing {
+  id          Int           @id @default(autoincrement())
+  title       String
+  description String
+  price       Float
+  category    Category
+  condition   Condition
+  imageUrl    String?
+  status      ListingStatus @default(AVAILABLE)
+  isUrgent    Boolean       @default(false)
+  views       Int           @default(0)
+  sellerId    Int
+  seller      User          @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  wishlists   Wishlist[]
+  reports     Report[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([category])
+  @@index([status])
+  @@index([condition])
+  @@index([price])
+  @@index([createdAt])
+  @@index([sellerId])
+}
+
+model Wishlist {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  listingId Int
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, listingId])
+  @@index([userId])
+  @@index([listingId])
+}
+
+model Report {
+  id         Int          @id @default(autoincrement())
+  listingId  Int
+  reporterId Int
+  reason     ReportReason
+  details    String?
+  status     ReportStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+  listing    Listing      @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reporter   User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@index([listingId])
+  @@index([status])
+}
